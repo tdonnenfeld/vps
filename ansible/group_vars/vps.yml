@@ -134,7 +134,7 @@ wireguard_peer_allowed_ips: "10.0.0.2/32"
 phd_hub_dir: /opt/phd-hub
 phd_git_repo: git@github.com:tdonnenfeld/web-phd.git
 phd_git_key_file: "/home/{{ admin_user }}/.ssh/id_ed25519_gittdonnenfeld"
-phd_github_repos: "tdonnenfeld/web-phd,tdonnenfeld/volcomp"
+phd_github_repos: "tdonnenfeld/web-phd,tdonnenfeld/tomo-compression,tdonnenfeld/phd-experiments"
 
 # GitHub token for web-phd (set in vault; empty disables GitHub activity)
 github_token: ""
