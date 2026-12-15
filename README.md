@@ -139,3 +139,21 @@ psql -h 185.196.20.127 -p 5432 -U phd -d phd_hub -W
 ```
 
 Use the actual database role and name from the web-phd configuration. Public exposure applies to the shared PostgreSQL server, not just the PhD database. Docker published ports can bypass UFW input rules. Ensure pg_hba.conf requires password authentication (prefer SCRAM), restrict privileges, and configure server TLS and certificate verification before sending sensitive data over the internet. This change does not provision TLS or change authentication. Deployment may briefly recreate PostgreSQL; pgdata is retained. Verify the binding with `docker port stack-postgres-1 5432` and test externally.
+
+## PhD web image deployment
+
+Merge the web-phd GHCR publishing change first and wait for its main CI to
+publish the image. Keep the package private. On Palma, authenticate the root
+Docker client once using a GitHub classic PAT with read:packages and access
+to the package (do not commit the token):
+
+```bash
+sudo docker login ghcr.io -u tdonnenfeld
+```
+
+Then run Redeploy web-phd from this repository's main branch. Ansible pulls
+GHCR, initializes the schema non-destructively, and recreates the container.
+Set phd_web_image to a commit-tagged image to roll back. The ingestion token
+is generated once in /opt/phd-hub/.results-write-token, or overridden by the
+vault variable phd_results_write_token. Retrieve it privately from the
+container environment for publishing. No database or vault data is deleted.
