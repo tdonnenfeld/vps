@@ -153,11 +153,17 @@
 
 - name: Pull tested PhD web image from GHCR
   ansible.builtin.command:
-    cmd: docker compose --env-file .env -f infrastructure/compose.yml -f infrastructure/compose.override.yml pull phd-web
+    cmd: docker compose --env-file .env -f infrastructure/compose.yml -f infrastructure/compose.override.yml pull --policy always phd-web
     chdir: "{{ phd_hub_dir }}"
+  register: phd_image_pull
   changed_when: true
   when: not ansible_check_mode
   notify: Recreate PhD web container
+
+- name: Report registry pull result
+  ansible.builtin.debug:
+    var: phd_image_pull.stderr_lines
+  when: not ansible_check_mode
 
 - name: Initialize scientific database schema
   ansible.builtin.command:
