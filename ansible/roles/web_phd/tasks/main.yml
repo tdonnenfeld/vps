@@ -16,7 +16,6 @@
     mode: "0755"
   loop:
     - "{{ phd_hub_dir }}"
-    - "{{ phd_hub_dir }}/quartz/public"
 
 - name: Create PhD experiment storage group
   ansible.builtin.group:
@@ -123,24 +122,28 @@
   notify:
     - Recreate PhD web container
 
+- name: Generate persistent ingestion token if absent
+  ansible.builtin.shell:
+    cmd: umask 077; openssl rand -hex 32 > "{{ phd_hub_dir }}/.results-write-token"
+    creates: "{{ phd_hub_dir }}/.results-write-token"
+  no_log: true
+  when: not ansible_check_mode
+
+- name: Read persistent ingestion token
+  ansible.builtin.slurp:
+    src: "{{ phd_hub_dir }}/.results-write-token"
+  register: phd_ingestion_token
+  no_log: true
+  when: not ansible_check_mode
+
 - name: Render PhD hub .env
   ansible.builtin.template:
     src: phd.env.j2
     dest: "{{ phd_hub_dir }}/.env"
     mode: "0600"
+  no_log: true
+  diff: false
   notify: Recreate PhD web container
-
-- name: Check whether Quartz has generated a homepage
-  ansible.builtin.stat:
-    path: "{{ phd_hub_dir }}/quartz/public/index.html"
-  register: phd_quartz_index
-
-- name: Provide a private setup page until Quartz is built
-  ansible.builtin.template:
-    src: quartz-setup.html.j2
-    dest: "{{ phd_hub_dir }}/quartz/public/index.html"
-    mode: "0644"
-  when: not phd_quartz_index.stat.exists
 
 - name: Render PhD Compose override (read-only Obsidian vault)
   ansible.builtin.template:
@@ -194,7 +197,7 @@
     enabled: false
   when: old_quartz_timer.stat.exists and not ansible_check_mode
 
-- name: Apply pending PhD container refresh before checking Knowledge assets
+- name: Apply pending PhD container refresh
   ansible.builtin.meta: flush_handlers
   when: not ansible_check_mode
 
