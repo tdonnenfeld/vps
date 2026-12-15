@@ -129,3 +129,13 @@ To publish the **latest merged** `tdonnenfeld/web-phd/main` code without touchin
 This workflow runs **only on manual dispatch**, and only accepts `vps/main`. It shares the `deploy-production` lock with the automatic VPS deployment, uses the same `production` environment and existing `ANSIBLE_VAULT_PASSWORD` / `PALMA_DEPLOY_KEY` secrets, and does not require an empty VPS commit. If the production environment requires approval, approve the run in GitHub Actions.
 
 **Before deploying changes with database migrations**, take a verified backup of `phd_hub`. Only merged changes from `web-phd/main` will be deployed; an open PR is not included. This command may briefly interrupt `phd-web` while its container is replaced. Do not use it to test unmerged application branches.
+
+## Remote PostgreSQL access
+
+PostgreSQL TCP port 5432 is published on all IPv4 interfaces, including the public interface. No VPN or SSH tunnel is required. Use only a dedicated database role with a strong unique password; never use the shared administrator for remote experiments.
+
+```bash
+psql -h 185.196.20.127 -p 5432 -U phd -d phd_hub -W
+```
+
+Use the actual database role and name from the web-phd configuration. Public exposure applies to the shared PostgreSQL server, not just the PhD database. Docker published ports can bypass UFW input rules. Ensure pg_hba.conf requires password authentication (prefer SCRAM), restrict privileges, and configure server TLS and certificate verification before sending sensitive data over the internet. This change does not provision TLS or change authentication. Deployment may briefly recreate PostgreSQL; pgdata is retained. Verify the binding with `docker port stack-postgres-1 5432` and test externally.

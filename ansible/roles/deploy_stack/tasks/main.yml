@@ -297,6 +297,13 @@
     dest: "{{ stack_dir }}/jellyfin/SSO-Auth.xml"
     mode: "0644"
 
+- name: Apply PostgreSQL port binding to the existing Compose service
+  ansible.builtin.command: docker compose up -d --no-deps postgres
+  args:
+    chdir: "{{ stack_dir }}"
+  register: postgres_compose
+  changed_when: "'Recreated' in postgres_compose.stderr or 'Created' in postgres_compose.stderr or 'Started' in postgres_compose.stderr"
+
 - name: Fix permissions for container volumes owned by UID 1000
   ansible.builtin.file:
     path: "{{ item.path }}"

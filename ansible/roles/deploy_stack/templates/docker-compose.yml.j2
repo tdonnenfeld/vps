@@ -34,6 +34,9 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - {{ stack_dir }}/postgres/init:/docker-entrypoint-initdb.d:ro
+    # Public TCP access; PostgreSQL authentication remains required.
+    ports:
+      - "0.0.0.0:5432:5432"
     networks:
       - internal
 
