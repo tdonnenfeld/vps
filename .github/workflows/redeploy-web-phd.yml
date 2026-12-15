@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   redeploy:
-    name: Rebuild and deploy web-phd to palma
+    name: Pull and deploy web-phd to palma
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: production
@@ -73,8 +73,7 @@ jobs:
 
       - name: Redeploy web-phd only
         run: |
-          # The web_phd role pulls web-phd/main on palma, rebuilds the image,
-          # recreates phd-web and verifies live Quartz asset routes.
+          # Pull the published GHCR image, initialize the schema and recreate phd-web.
           ansible-playbook -i ansible/inventory.ini ansible/site.yml \
             --vault-password-file vault.pass \
             -e "vps_ssh_private_key_file=$HOME/.ssh/palma_ci" \

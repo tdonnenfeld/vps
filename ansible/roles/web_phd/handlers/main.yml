@@ -1,14 +1,8 @@
 ---
 - name: Recreate PhD web container
   ansible.builtin.command:
-    cmd: docker compose --env-file .env -f infrastructure/compose.yml -f infrastructure/compose.override.yml up -d --no-deps --force-recreate phd-web
+    cmd: docker compose --env-file .env -f infrastructure/compose.yml -f infrastructure/compose.override.yml up -d --no-build --pull never --no-deps --force-recreate phd-web
     chdir: "{{ phd_hub_dir }}"
   changed_when: true
   when: not ansible_check_mode
 
-- name: Recreate PhD Quartz container
-  ansible.builtin.command:
-    cmd: docker compose --env-file .env -f infrastructure/compose.yml -f infrastructure/compose.override.yml up -d --no-deps --force-recreate phd-quartz
-    chdir: "{{ phd_hub_dir }}"
-  changed_when: true
-  when: not ansible_check_mode
