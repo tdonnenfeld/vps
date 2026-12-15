@@ -2,6 +2,9 @@
 # MLflow is no longer part of the app; existing artifacts/databases are preserved.
 services:
   phd-web:
+    image: "{{ phd_web_image | default('ghcr.io/tdonnenfeld/web-phd:latest') }}"
+    build: !reset null
+    pull_policy: never
     environment:
       OBSIDIAN_DAILY_DIR: /mnt/obsidian-phd
       PHD_DATASETS_DIR: /mnt/phd-datasets
