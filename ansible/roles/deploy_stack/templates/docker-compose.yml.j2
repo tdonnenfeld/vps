@@ -34,9 +34,9 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - {{ stack_dir }}/postgres/init:/docker-entrypoint-initdb.d:ro
-    # Bind only to the existing WireGuard interface, never the public address.
+    # Public TCP access; PostgreSQL authentication remains required.
     ports:
-      - "{{ wireguard_address.split('/')[0] }}:5432:5432"
+      - "0.0.0.0:5432:5432"
     networks:
       - internal
 
