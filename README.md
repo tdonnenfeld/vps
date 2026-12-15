@@ -132,18 +132,10 @@ This workflow runs **only on manual dispatch**, and only accepts `vps/main`. It 
 
 ## Remote PostgreSQL access
 
-Connect the workstation to the existing Palma WireGuard VPN first. PostgreSQL
-is published only on the server VPN address (10.0.0.1:5432), not on the public
-interface. No additional public firewall port is needed.
+PostgreSQL TCP port 5432 is published on all IPv4 interfaces, including the public interface. No VPN or SSH tunnel is required. Use only a dedicated database role with a strong unique password; never use the shared administrator for remote experiments.
 
 ```bash
-psql -h 10.0.0.1 -p 5432 -U phd -d phd_hub -W
+psql -h 185.196.20.127 -p 5432 -U phd -d phd_hub -W
 ```
 
-Use the actual dedicated web-phd database role and database name from its
-configuration; never use the shared PostgreSQL administrator for experiments.
-WireGuard encrypts traffic in transit. PostgreSQL authentication remains
-unchanged. Deployment may briefly restart the PostgreSQL container to apply
-the new port binding; the persistent pgdata volume is retained. Verify on Palma
-with `docker port stack-postgres-1 5432` and from a connected VPN peer with
-`psql`. Do not add a wildcard or public-interface port binding.
+Use the actual database role and name from the web-phd configuration. Public exposure applies to the shared PostgreSQL server, not just the PhD database. Docker published ports can bypass UFW input rules. Ensure pg_hba.conf requires password authentication (prefer SCRAM), restrict privileges, and configure server TLS and certificate verification before sending sensitive data over the internet. This change does not provision TLS or change authentication. Deployment may briefly recreate PostgreSQL; pgdata is retained. Verify the binding with `docker port stack-postgres-1 5432` and test externally.
