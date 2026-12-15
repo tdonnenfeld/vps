@@ -129,3 +129,21 @@ To publish the **latest merged** `tdonnenfeld/web-phd/main` code without touchin
 This workflow runs **only on manual dispatch**, and only accepts `vps/main`. It shares the `deploy-production` lock with the automatic VPS deployment, uses the same `production` environment and existing `ANSIBLE_VAULT_PASSWORD` / `PALMA_DEPLOY_KEY` secrets, and does not require an empty VPS commit. If the production environment requires approval, approve the run in GitHub Actions.
 
 **Before deploying changes with database migrations**, take a verified backup of `phd_hub`. Only merged changes from `web-phd/main` will be deployed; an open PR is not included. This command may briefly interrupt `phd-web` while its container is replaced. Do not use it to test unmerged application branches.
+
+## Remote PostgreSQL access
+
+Connect the workstation to the existing Palma WireGuard VPN first. PostgreSQL
+is published only on the server VPN address (10.0.0.1:5432), not on the public
+interface. No additional public firewall port is needed.
+
+```bash
+psql -h 10.0.0.1 -p 5432 -U phd -d phd_hub -W
+```
+
+Use the actual dedicated web-phd database role and database name from its
+configuration; never use the shared PostgreSQL administrator for experiments.
+WireGuard encrypts traffic in transit. PostgreSQL authentication remains
+unchanged. Deployment may briefly restart the PostgreSQL container to apply
+the new port binding; the persistent pgdata volume is retained. Verify on Palma
+with `docker port stack-postgres-1 5432` and from a connected VPN peer with
+`psql`. Do not add a wildcard or public-interface port binding.
