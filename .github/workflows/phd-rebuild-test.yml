@@ -15,6 +15,6 @@ jobs:
       - name: Check registry deployment contract
         run: |
           grep -F 'ghcr.io/tdonnenfeld/web-phd:latest' ansible/roles/web_phd/templates/compose.override.yml.j2
-          grep -F 'pull phd-web' ansible/roles/web_phd/tasks/main.yml
+          grep -F 'pull --policy always phd-web' ansible/roles/web_phd/tasks/main.yml
           grep -F 'npm run db:init' ansible/roles/web_phd/tasks/main.yml
           ! grep -F 'Recreate PhD Quartz container' ansible/roles/web_phd/tasks/main.yml ansible/roles/web_phd/handlers/main.yml
